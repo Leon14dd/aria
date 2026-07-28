@@ -22,8 +22,6 @@ export const mountContentApp = (ctx: ContentScriptContext) => {
 		container: shadow,
 	});
 
-	console.log('ads');
-
 	const root = ReactDOM.createRoot(container);
 	root.render(
 		<CacheProvider value={cache}>

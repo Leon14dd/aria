@@ -32,7 +32,7 @@ const SettingsMenu = ({ navigate, onToggleTheme }: SettingsMenuProps) => (
 			sx={{ justifyContent: "start" }}
 			onClick={() => navigate("session")}
 		>
-			<Typography variant="caption">Session</Typography>
+			<Typography variant="caption">account</Typography>
 		</Button>
 		<Button
 			fullWidth
