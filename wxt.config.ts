@@ -6,5 +6,9 @@ export default defineConfig({
   manifest: {
     action: {},
     permissions: ["storage", "downloads"],
+    host_permissions: [
+      "https://generativelanguage.googleapis.com/*",
+      "https://aria-backend-obdm.onrender.com/*",
+    ],
   },
 });

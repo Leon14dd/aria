@@ -1,4 +1,4 @@
-const API_KEY_STORAGE_KEY = "aria:api-key";
+export const API_KEY_STORAGE_KEY = "aria:api-key";
 
 export async function saveApiKey(apiKey: string) {
   const value = apiKey.trim();

@@ -5,6 +5,7 @@ import ApiKeySettingsView from "./ApiKeySettingsView";
 import PanelHeader from "./PanelHeader";
 import SessionSettingsView from "./SessionSettingsView";
 import SettingsMenu from "./SettingsMenu";
+import TutorialSettingsView from "./TutorialSettingsView";
 import type { SettingsView } from "./types";
 
 type SettingsPanelProps = {
@@ -15,8 +16,9 @@ type SettingsPanelProps = {
 const viewTitles: Record<SettingsView, string> = {
   menu: "Settings",
   apiKey: "API Key",
-  session: "Session",
+  session: "account",
   about: "About us",
+  tutorial: "Tutorial",
 };
 
 const SettingsPanel = ({ onClose, onToggleTheme }: SettingsPanelProps) => {
@@ -25,7 +27,7 @@ const SettingsPanel = ({ onClose, onToggleTheme }: SettingsPanelProps) => {
 
   return (
     <Container fixed maxWidth="xs" disableGutters sx={{ mt: 1 }}>
-      <Paper elevation={1}>
+      <Paper elevation={1} sx={{ width: "100%", overflowX: "hidden" }}>
         <PanelHeader
           title={viewTitles[view]}
           canGoBack={!isMenu}
@@ -38,6 +40,7 @@ const SettingsPanel = ({ onClose, onToggleTheme }: SettingsPanelProps) => {
         {view === "apiKey" && <ApiKeySettingsView navigate={setView} />}
         {view === "session" && <SessionSettingsView onStart={onClose} />}
         {view === "about" && <AboutSettingsView />}
+        {view === "tutorial" && <TutorialSettingsView />}
       </Paper>
     </Container>
   );

@@ -13,17 +13,26 @@ import {
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { getApiKey } from "../content/Api_Key_Manager";
-import { getSessionEmail } from "../content/SessionManager";
+import { AUTH_STORAGE_KEYS, isAuthenticated } from "../content/AuthManager";
+import type { SummaryStatusMessage } from "../content/messages";
 
 type MainPanelProps = {
   onClose: () => void;
-  onOpenSettings: () => void;
+  onToggleSettings: () => void;
   onStart: () => void;
   onStop: () => void;
   isMonitoring: boolean;
+  summaryStatus: SummaryStatusMessage | null;
 };
 
-function MainPanel({ onClose, onOpenSettings, onStart, onStop, isMonitoring }: MainPanelProps) {
+function MainPanel({
+  onClose,
+  onToggleSettings,
+  onStart,
+  onStop,
+  isMonitoring,
+  summaryStatus,
+}: MainPanelProps) {
   const [apiKeyOk, setApiKeyOk] = useState<boolean | null>(null);
   const [sessionOk, setSessionOk] = useState<boolean | null>(null);
 
@@ -34,17 +43,23 @@ function MainPanel({ onClose, onOpenSettings, onStart, onStop, isMonitoring }: M
     let isMounted = true;
 
     const checkAll = async () => {
-      const [apiKey, email] = await Promise.all([getApiKey(), getSessionEmail()]);
+      const [apiKey, authenticated] = await Promise.all([
+        getApiKey(),
+        isAuthenticated(),
+      ]);
       if (!isMounted) return;
       setApiKeyOk(Boolean(apiKey?.trim()));
-      setSessionOk(Boolean(email?.trim()));
+      setSessionOk(authenticated);
     };
 
     void checkAll();
 
     const handleStorageChange = (changes: Record<string, unknown>, areaName: string) => {
       if (areaName !== "local") return;
-      if ("aria:api-key" in changes || "aria:session-email" in changes) {
+      if (
+        "aria:api-key" in changes ||
+        AUTH_STORAGE_KEYS.some((key) => key in changes)
+      ) {
         void checkAll();
       }
     };
@@ -58,7 +73,7 @@ function MainPanel({ onClose, onOpenSettings, onStart, onStop, isMonitoring }: M
 
   return (
     <Container fixed maxWidth="xs" disableGutters>
-      <Paper elevation={1}>
+      <Paper elevation={1} sx={{ width: "100%", overflowX: "hidden" }}>
         <Stack spacing={0}>
           <Stack
             direction="row"
@@ -83,7 +98,7 @@ function MainPanel({ onClose, onOpenSettings, onStart, onStop, isMonitoring }: M
                 <IconButton
                   color="inherit"
                   // aria-label="Open settings"
-                  onClick={onOpenSettings}
+                  onClick={onToggleSettings}
                 >
                   <SettingsIcon />
                 </IconButton>
@@ -109,6 +124,21 @@ function MainPanel({ onClose, onOpenSettings, onStart, onStop, isMonitoring }: M
                 {isMonitoring ? <PauseIcon /> : <PlayArrowIcon />}
               </IconButton>
             </Stack>
+          )}
+          {summaryStatus && (
+            <Typography
+              variant="caption"
+              color={
+                summaryStatus.status === "error"
+                  ? "error"
+                  : summaryStatus.status === "success"
+                    ? "success.main"
+                    : "text.secondary"
+              }
+              sx={{ display: "block", px: 2, pb: 1.5, textAlign: "center" }}
+            >
+              {summaryStatus.message}
+            </Typography>
           )}
         </Stack>
       </Paper>

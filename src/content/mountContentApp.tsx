@@ -11,10 +11,15 @@ export const mountContentApp = (ctx: ContentScriptContext) => {
 	host.style.top = "16px";
 	host.style.right = "16px";
 	host.style.zIndex = "2147483647";
+	host.style.width = "264px";
+	host.style.maxWidth = "calc(100vw - 32px)";
+	host.style.boxSizing = "border-box";
 	document.body.appendChild(host);
 
 	const shadow = host.attachShadow({ mode: "open" });
 	const container = document.createElement("div");
+	container.style.width = "100%";
+	container.style.boxSizing = "border-box";
 	shadow.appendChild(container);
 
 	const cache = createCache({
@@ -25,7 +30,7 @@ export const mountContentApp = (ctx: ContentScriptContext) => {
 	const root = ReactDOM.createRoot(container);
 	root.render(
 		<CacheProvider value={cache}>
-			<ContentApp />
+			<ContentApp ctx={ctx} />
 		</CacheProvider>,
 	);
 

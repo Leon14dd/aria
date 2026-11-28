@@ -7,6 +7,8 @@ export const STOP_PAYLOAD_MESSAGE = "ARIA_STOP_PAYLOAD";
 export const START_TRACKING_MESSAGE = "ARIA_START_TRACKING";
 export const STOP_TRACKING_MESSAGE = "ARIA_STOP_TRACKING";
 export const SEND_TAB_PAYLOAD_MESSAGE = "ARIA_SEND_TAB_PAYLOAD";
+export const SUMMARY_STATUS_MESSAGE = "ARIA_SUMMARY_STATUS";
+export const OPEN_TAB_MESSAGE = "ARIA_OPEN_TAB";
 
 export type ToggleMainPanelMessage = {
 	type: typeof TOGGLE_MAIN_PANEL_MESSAGE;
@@ -179,6 +181,40 @@ export const isTabPayloadMessage = (
 	"sections" in message &&
 	"keywords" in message;
 
+export type SummaryStatus = "generating" | "success" | "error";
+
+export type SummaryStatusMessage = {
+	type: typeof SUMMARY_STATUS_MESSAGE;
+	status: SummaryStatus;
+	message: string;
+	resumoId?: string;
+};
+
+export const createSummaryStatusMessage = (
+	status: SummaryStatus,
+	message: string,
+	resumoId?: string,
+): SummaryStatusMessage => ({
+	type: SUMMARY_STATUS_MESSAGE,
+	status,
+	message,
+	...(resumoId ? { resumoId } : {}),
+});
+
+export const isSummaryStatusMessage = (
+	message: unknown,
+): message is SummaryStatusMessage =>
+	typeof message === "object" &&
+	message !== null &&
+	"type" in message &&
+	message.type === SUMMARY_STATUS_MESSAGE &&
+	"status" in message &&
+	(message.status === "generating" ||
+		message.status === "success" ||
+		message.status === "error") &&
+	"message" in message &&
+	typeof message.message === "string";
+
 export const isGetMonitoringSessionStatusMessage = (
 	message: unknown,
 ): boolean =>
@@ -202,3 +238,24 @@ export const isStopMonitoringSessionMessage = (
 	message !== null &&
 	"type" in message &&
 	message.type === STOP_MONITORING_SESSION_MESSAGE;
+
+export type OpenTabMessage = {
+	type: typeof OPEN_TAB_MESSAGE;
+	url: string;
+};
+
+export const createOpenTabMessage = (url: string): OpenTabMessage => ({
+	type: OPEN_TAB_MESSAGE,
+	url,
+});
+
+export const isOpenTabMessage = (
+	message: unknown,
+): message is OpenTabMessage =>
+	typeof message === "object" &&
+	message !== null &&
+	"type" in message &&
+	"url" in message &&
+	message.type === OPEN_TAB_MESSAGE &&
+	typeof message.url === "string" &&
+	message.url.trim().length > 0;

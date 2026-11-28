@@ -17,6 +17,12 @@
     "tabs",
     "scripting"
   ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://aria-backend-obdm.onrender.com/*",
+    "<all_urls>",
+    "http://localhost/*"
+  ],
   "commands": {
     "wxt:reload-extension": {
       "description": "Reload the extension during development",
@@ -28,10 +34,6 @@
   "background": {
     "service_worker": "background.js"
   },
-  "host_permissions": [
-    "<all_urls>",
-    "http://localhost/*"
-  ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval' http://localhost:3000; object-src 'self';",
     "sandbox": "script-src 'self' 'unsafe-inline' 'unsafe-eval' http://localhost:3000; sandbox allow-scripts allow-forms allow-popups allow-modals; child-src 'self';"

@@ -93,7 +93,7 @@ export const startViewedContentTracker = (keywords?: string[]) => {
   let pendingEntries: ContentEntry[] = [];
   let flushTimer: number | undefined;
 
-  const flush = async () => {
+  const flush = async (url: string = location.href) => {
     flushTimer = undefined;
     const entries = pendingEntries;
     pendingEntries = [];
@@ -102,9 +102,7 @@ export const startViewedContentTracker = (keywords?: string[]) => {
 
     const validated = validateContent(entries, keywords);
     if (validated.length > 0) {
-      await browser.runtime.sendMessage(
-        createViewedContentMessage(location.href, validated),
-      );
+      await browser.runtime.sendMessage(createViewedContentMessage(url, validated));
     }
   };
 
@@ -171,7 +169,8 @@ export const startViewedContentTracker = (keywords?: string[]) => {
     subtree: true,
   });
 
-  const getPayload = () => buildStopPayload(location.href, allEntries);
+  const getPayload = (url: string = location.href) =>
+    buildStopPayload(url, allEntries);
 
   return {
     seen,
@@ -180,11 +179,11 @@ export const startViewedContentTracker = (keywords?: string[]) => {
       return allEntries;
     },
     getPayload,
-    cleanup: async () => {
+    cleanup: async (url: string = location.href) => {
       mutationObserver.disconnect();
       intersectionObserver.disconnect();
       if (flushTimer !== undefined) window.clearTimeout(flushTimer);
-      await flush();
+      await flush(url);
     },
   };
 };
