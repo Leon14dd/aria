@@ -1,20 +1,22 @@
 import CloseIcon from "@mui/icons-material/Close";
 import PauseIcon from "@mui/icons-material/Pause";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SettingsIcon from "@mui/icons-material/Settings";
-import {
-  CircularProgress,
-  Container,
-  IconButton,
-  Paper,
-  Stack,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { ButtonBase, CircularProgress } from "@mui/material";
 import { useEffect, useState } from "react";
 import { getApiKey } from "../content/Api_Key_Manager";
 import { AUTH_STORAGE_KEYS, isAuthenticated } from "../content/AuthManager";
 import type { SummaryStatusMessage } from "../content/messages";
+import { FONT_STACK } from "./SettingsPanel/tokens";
+import {
+  Box,
+  Caption,
+  Dot,
+  PanelShell,
+  SquareIconButton,
+  Stack,
+  Typography,
+  useTokens,
+} from "./SettingsPanel/ui";
 
 type MainPanelProps = {
   onClose: () => void;
@@ -33,6 +35,7 @@ function MainPanel({
   isMonitoring,
   summaryStatus,
 }: MainPanelProps) {
+  const t = useTokens();
   const [apiKeyOk, setApiKeyOk] = useState<boolean | null>(null);
   const [sessionOk, setSessionOk] = useState<boolean | null>(null);
 
@@ -71,78 +74,147 @@ function MainPanel({
     };
   }, []);
 
+  const missing: string[] = [];
+  if (apiKeyOk === false) missing.push("a API Key");
+  if (sessionOk === false) missing.push("a sessão");
+
+  const statusColor = !isReady
+    ? t.warning
+    : isMonitoring
+      ? t.success
+      : t.primary;
+  const statusTitle = isChecking
+    ? "Verificando..."
+    : !isReady
+      ? "Configuração necessária"
+      : isMonitoring
+        ? "Acompanhando a página"
+        : "Extensão pronta";
+  const statusText = isChecking
+    ? "Só um instante."
+    : !isReady
+      ? `Falta configurar ${missing.join(" e ")} em Configurações.`
+      : isMonitoring
+        ? "Clique em Pausar quando terminar."
+        : "Clique em Começar para analisar esta página.";
+
   return (
-    <Container fixed maxWidth="xs" disableGutters>
-      <Paper elevation={1} sx={{ width: "100%", overflowX: "hidden" }}>
-        <Stack spacing={0}>
-          <Stack
-            direction="row"
-            sx={{
-              py: 1,
-              px: 2,
-              justifyContent: "space-between",
-              alignItems: "center",
-              columnGap: '2rem',
-            }}
+    <Box
+      sx={{
+        // o painel é mais largo que o host de 264px: estende para a esquerda
+        width: 380,
+        ml: "calc(264px - 380px)",
+        maxWidth: "calc(100vw - 32px)",
+      }}
+    >
+    <PanelShell>
+      <Stack
+        direction="row"
+        sx={{
+          px: 2.5,
+          py: 1.75,
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
+          <Dot color={t.primary} />
+          <Typography
+            variant="h6"
+            component="h2"
+            sx={{ fontSize: "1.3rem", fontWeight: 800, lineHeight: 1, color: t.text }}
           >
-            <Stack direction="row" sx={{ alignItems: "center" }} spacing={2}>
-              {!isReady ? (
-                <CircularProgress color="inherit" aria-label="Loading" size={20} />
-              ) : null}
-              <Typography variant="h6" component="h2" color="textPrimary">
-                {isReady ? "ARIA" : "Setting up"}
-              </Typography>
-            </Stack>
-            <Stack direction="row" spacing={0}>
-              <Tooltip title="Settings">
-                <IconButton
-                  color="inherit"
-                  // aria-label="Open settings"
-                  onClick={onToggleSettings}
-                >
-                  <SettingsIcon />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Close">
-                <IconButton
-                  color="inherit"
-                  // aria-label="Close panel"
-                  onClick={onClose}
-                >
-                  <CloseIcon />
-                </IconButton>
-              </Tooltip>
-            </Stack>
-          </Stack>
-          {isReady && (
-            <Stack sx={{ justifyContent: "center", alignItems: "center", pb: 1 }}>
-              <IconButton
-                color="inherit"
-                aria-label={isMonitoring ? "Pause" : "Play"}
-                onClick={isMonitoring ? onStop : onStart}
-              >
-                {isMonitoring ? <PauseIcon /> : <PlayArrowIcon />}
-              </IconButton>
-            </Stack>
+            ARIA
+          </Typography>
+        </Stack>
+        <Stack direction="row" spacing={1}>
+          <SquareIconButton label="Configurações" onClick={onToggleSettings}>
+            <SettingsIcon />
+          </SquareIconButton>
+          <SquareIconButton label="Fechar" onClick={onClose}>
+            <CloseIcon />
+          </SquareIconButton>
+        </Stack>
+      </Stack>
+
+      <Stack spacing={1.5} sx={{ px: 2.5, pb: 2.25 }}>
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{
+            alignItems: "center",
+            px: 2,
+            py: 1.75,
+            borderRadius: "14px",
+            bgcolor: t.statusBg,
+            border: `1px solid ${t.statusBorder}`,
+          }}
+        >
+          {isChecking ? (
+            <CircularProgress size={12} sx={{ color: t.primary }} aria-label="Carregando" />
+          ) : (
+            <Dot color={statusColor} />
           )}
-          {summaryStatus && (
+          <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
-              variant="caption"
-              color={
-                summaryStatus.status === "error"
-                  ? "error"
-                  : summaryStatus.status === "success"
-                    ? "success.main"
-                    : "text.secondary"
-              }
-              sx={{ display: "block", px: 2, pb: 1.5, textAlign: "center" }}
+              component="div"
+              sx={{ fontSize: 14.5, fontWeight: 700, lineHeight: 1.3, color: t.text }}
             >
-              {summaryStatus.message}
+              {statusTitle}
             </Typography>
+            <Typography
+              component="div"
+              sx={{ fontSize: 12.5, lineHeight: 1.4, color: t.textMuted }}
+            >
+              {statusText}
+            </Typography>
+          </Box>
+          {isReady && (
+            <ButtonBase
+              aria-label={isMonitoring ? "Pausar" : "Começar"}
+              onClick={isMonitoring ? onStop : onStart}
+              sx={{
+                flexShrink: 0,
+                gap: 0.5,
+                px: 2,
+                py: 1,
+                borderRadius: "10px",
+                fontFamily: FONT_STACK,
+                fontSize: 13.5,
+                fontWeight: 700,
+                bgcolor: isMonitoring ? t.controlBg : t.primary,
+                color: isMonitoring ? t.text : t.onPrimary,
+                border: `1px solid ${isMonitoring ? t.controlBorder : t.primaryHover}`,
+                "&:hover": {
+                  bgcolor: isMonitoring ? t.controlHover : t.primaryHover,
+                },
+                "& .MuiSvgIcon-root": { fontSize: 17 },
+              }}
+            >
+              {isMonitoring ? <PauseIcon /> : null}
+              {isMonitoring ? "Pausar" : "Começar"}
+            </ButtonBase>
           )}
         </Stack>
-      </Paper>
-    </Container>
+
+        {summaryStatus && (
+          <Caption
+            color={
+              summaryStatus.status === "error"
+                ? t.danger
+                : summaryStatus.status === "success"
+                  ? t.success
+                  : t.textMuted
+            }
+          >
+            {summaryStatus.message}
+          </Caption>
+        )}
+
+        <Caption>O resumo da página fica salvo na sua conta ARIA.</Caption>
+      </Stack>
+    </PanelShell>
+    </Box>
   );
 }
 
