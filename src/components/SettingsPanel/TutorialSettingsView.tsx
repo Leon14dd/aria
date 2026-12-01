@@ -1,78 +1,53 @@
-import { Box, Stack, Typography } from "@mui/material";
+import { Box, GroupCard, Stack, Typography, useTokens } from "./ui";
 
-const TutorialIllustration = () => (
-  <Box
-    component="svg"
-    viewBox="0 0 120 120"
-    width={116}
-    height={116}
-    role="img"
-    aria-label="Tutorial illustration"
-    sx={{ display: "block" }}
-  >
-    <rect
-      x="16"
-      y="6"
-      width="88"
-      height="104"
-      rx="12"
-      fill="#e8f0fe"
-      stroke="#1a73e8"
-      strokeWidth={4}
-    />
-    <line
-      x1="30"
-      y1="28"
-      x2="90"
-      y2="28"
-      stroke="#1a73e8"
-      strokeWidth={6}
-      strokeLinecap="round"
-    />
-    <line
-      x1="30"
-      y1="46"
-      x2="70"
-      y2="46"
-      stroke="#9aa0a6"
-      strokeWidth={6}
-      strokeLinecap="round"
-    />
-    <line
-      x1="30"
-      y1="64"
-      x2="80"
-      y2="64"
-      stroke="#dadce0"
-      strokeWidth={6}
-      strokeLinecap="round"
-    />
-    <line
-      x1="30"
-      y1="82"
-      x2="60"
-      y2="82"
-      stroke="#dadce0"
-      strokeWidth={6}
-      strokeLinecap="round"
-    />
-    <circle cx="60" cy="95" r="16" fill="#34a853" />
-    <path d="M54 86v18l14-9-14-9z" fill="#ffffff" />
-  </Box>
-);
+const steps = [
+  "Clique no ícone do ARIA na barra do Chrome para abrir.",
+  "Use a engrenagem para abrir estas configurações.",
+  "Entre com seu e-mail e senha na opção Sessão.",
+  "Clique de novo no ícone, no X ou aperte Esc para fechar.",
+];
 
-const TutorialSettingsView = () => (
-  <Stack spacing={1.5} sx={{ p: 2, pt: 0, alignItems: "center" }}>
-    <TutorialIllustration />
-    <Typography variant="body2" color="text.secondary" align="center">
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
-      tempor incididunt ut labore et dolore magna aliqua.
-    </Typography>
-    <Typography variant="body2" color="text.secondary" align="center">
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
-      aliquip ex ea commodo consequat.
-    </Typography>
-  </Stack>
-);
+const TutorialSettingsView = () => {
+  const t = useTokens();
+
+  return (
+    <Box sx={{ px: 2.25, pt: 2, pb: 2.5 }}>
+      <GroupCard>
+        {steps.map((step, index) => (
+          <Stack
+            key={step}
+            direction="row"
+            spacing={1.5}
+            sx={{ alignItems: "center", px: 2, py: 1.75 }}
+          >
+            <Box
+              sx={{
+                width: 26,
+                height: 26,
+                borderRadius: "8px",
+                bgcolor: t.tileBg,
+                color: t.primary,
+                fontSize: 12.5,
+                fontWeight: 800,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              {index + 1}
+            </Box>
+            <Typography
+              component="div"
+              sx={{ fontSize: 14, lineHeight: 1.5, color: t.textMuted }}
+            >
+              {step}
+            </Typography>
+          </Stack>
+        ))}
+      </GroupCard>
+    </Box>
+  );
+};
 
 export default TutorialSettingsView;

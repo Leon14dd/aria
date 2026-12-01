@@ -4,14 +4,16 @@ import HelpOutlinedIcon from "@mui/icons-material/HelpOutlined";
 import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import PersonAddOutlinedIcon from "@mui/icons-material/PersonAddOutlined";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
-import { Button, IconButton, Stack, Tooltip, Typography } from "@mui/material";
+import { Switch, useTheme } from "@mui/material";
 import { useEffect, useState } from "react";
 import {
 	AUTH_STORAGE_KEYS,
+	getAuthUser,
 	isAuthenticated,
 } from "../../content/AuthManager";
 import { createOpenTabMessage } from "../../content/messages";
 import { ARIA_LOGIN_URL } from "../../content/urls";
+import { GroupCard, MenuRow, SectionLabel, Stack, useTokens } from "./ui";
 import type { SettingsView } from "./types";
 
 type SettingsMenuProps = {
@@ -20,14 +22,22 @@ type SettingsMenuProps = {
 };
 
 const SettingsMenu = ({ navigate, onToggleTheme }: SettingsMenuProps) => {
+	const t = useTokens();
+	const isDark = useTheme().palette.mode === "dark";
 	const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
+	const [userEmail, setUserEmail] = useState<string | null>(null);
 
 	useEffect(() => {
 		let isMounted = true;
 
 		const checkAuth = async () => {
-			const authenticated = await isAuthenticated();
-			if (isMounted) setIsLoggedIn(authenticated);
+			const [authenticated, user] = await Promise.all([
+				isAuthenticated(),
+				getAuthUser(),
+			]);
+			if (!isMounted) return;
+			setIsLoggedIn(authenticated);
+			setUserEmail(user?.email?.trim() || null);
 		};
 
 		void checkAuth();
@@ -52,65 +62,90 @@ const SettingsMenu = ({ navigate, onToggleTheme }: SettingsMenuProps) => {
 	};
 
 	return (
-		<Stack spacing={1.25} sx={{ p: 2, pt: 0 }}>
-			<Button
-				fullWidth
-				variant="outlined"
-				startIcon={<VpnKeyOutlinedIcon />}
-				color="inherit"
-				sx={{ justifyContent: "start" }}
-				onClick={() => navigate("apiKey")}
-			>
-				<Typography variant="caption">API Key</Typography>
-				<Typography color="error">*</Typography>
-			</Button>
-			<Button
-				fullWidth
-				variant="outlined"
-				startIcon={<AccountCircleOutlinedIcon />}
-				color="inherit"
-				sx={{ justifyContent: "start" }}
-				onClick={() => navigate("session")}
-			>
-				<Typography variant="caption">account</Typography>
-			</Button>
-			{isLoggedIn === false && (
-				<Button
-					fullWidth
-					variant="outlined"
-					startIcon={<PersonAddOutlinedIcon />}
-					color="inherit"
-					sx={{ justifyContent: "start" }}
-					onClick={openRegisterPage}
-				>
-					<Typography variant="caption">register</Typography>
-				</Button>
-			)}
-			<Button
-				fullWidth
-				variant="outlined"
-				startIcon={<PeopleOutlinedIcon />}
-				color="inherit"
-				sx={{ justifyContent: "start" }}
-				onClick={() => navigate("about")}
-			>
-				<Typography variant="caption">About us</Typography>
-			</Button>
-			<Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
-				<Button
-					variant="outlined"
-					startIcon={<HelpOutlinedIcon />}
-					color="inherit"
-					sx={{ justifyContent: "start" }}
-					onClick={() => navigate("tutorial")}
-				>
-					<Typography variant="caption">Tutorial</Typography>
-				</Button>
-				<Tooltip title="Switch color theme">
-					<IconButton color="inherit" aria-label="Switch color theme" onClick={onToggleTheme}>
-						<BrightnessMediumOutlinedIcon />
-					</IconButton>
-				</Tooltip>
+		<Stack spacing={2.25} sx={{ px: 2.25, pt: 2, pb: 2.5 }}>
+			<Stack>
+				<SectionLabel>Geral</SectionLabel>
+				<GroupCard>
+					<MenuRow
+						icon={<VpnKeyOutlinedIcon />}
+						title="API Key"
+						required
+						subtitle="Chave de acesso da IA"
+						onClick={() => navigate("apiKey")}
+					/>
+					<MenuRow
+						icon={<AccountCircleOutlinedIcon />}
+						title="Sessão"
+						subtitle={isLoggedIn && userEmail ? userEmail : "Sua conta no ARIA"}
+						onClick={() => navigate("session")}
+					/>
+					{isLoggedIn === false && (
+						<MenuRow
+							icon={<PersonAddOutlinedIcon />}
+							title="Criar conta"
+							subtitle="Cadastre-se no ARIA"
+							onClick={openRegisterPage}
+						/>
+					)}
+					<MenuRow
+						icon={<PeopleOutlinedIcon />}
+						title="Sobre nós"
+						subtitle="O que é o ARIA"
+						onClick={() => navigate("about")}
+					/>
+				</GroupCard>
+			</Stack>
+
+			<Stack>
+				<SectionLabel>Ajuda e aparência</SectionLabel>
+				<GroupCard>
+					<MenuRow
+						icon={<HelpOutlinedIcon />}
+						title="Tutorial"
+						subtitle="Como usar a extensão"
+						onClick={() => navigate("tutorial")}
+					/>
+					<MenuRow
+						icon={<BrightnessMediumOutlinedIcon />}
+						title="Tema escuro"
+						subtitle="Ativa o modo noturno"
+						trailing={
+							<Switch
+								checked={isDark}
+								onChange={onToggleTheme}
+								slotProps={{ input: { "aria-label": "Alternar tema escuro" } }}
+								sx={{
+									width: 44,
+									height: 26,
+									p: 0,
+									flexShrink: 0,
+									"& .MuiSwitch-switchBase": {
+										p: "3px",
+										"&.Mui-checked": {
+											transform: "translateX(18px)",
+											color: "#fff",
+											"& + .MuiSwitch-track": {
+												bgcolor: t.primary,
+												opacity: 1,
+											},
+										},
+									},
+									"& .MuiSwitch-thumb": {
+										width: 20,
+										height: 20,
+										bgcolor: "#fff",
+										boxShadow: "0 1px 3px rgba(0,0,0,.3)",
+									},
+									"& .MuiSwitch-track": {
+										borderRadius: "13px",
+										bgcolor: t.switchOff,
+										opacity: 1,
+									},
+								}}
+							/>
+						}
+					/>
+				</GroupCard>
 			</Stack>
 		</Stack>
 	);

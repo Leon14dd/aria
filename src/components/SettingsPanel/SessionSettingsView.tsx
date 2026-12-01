@@ -1,12 +1,7 @@
-import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
-import {
-	Button,
-	CircularProgress,
-	Stack,
-	TextField,
-	Typography,
-} from "@mui/material";
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import { IconButton } from "@mui/material";
 import { useEffect, useState } from "react";
 import {
 	clearAuthSession,
@@ -15,6 +10,18 @@ import {
 	saveAuthSession,
 	type AuthUser,
 } from "../../content/AuthManager";
+import {
+	Box,
+	Caption,
+	FieldInput,
+	FieldLabel,
+	GroupCard,
+	PrimaryButton,
+	SecondaryButton,
+	Stack,
+	Typography,
+	useTokens,
+} from "./ui";
 
 const API_AUTH = "https://aria-backend-obdm.onrender.com/api/auth";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -24,6 +31,8 @@ type SessionSettingsViewProps = {
 };
 
 const SessionSettingsView = ({ onStart }: SessionSettingsViewProps) => {
+	const t = useTokens();
+	const [showPassword, setShowPassword] = useState(false);
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [user, setUser] = useState<AuthUser | null>(null);
@@ -123,74 +132,95 @@ const SessionSettingsView = ({ onStart }: SessionSettingsViewProps) => {
 	};
 
 	return (
-		<Stack spacing={1.5} sx={{ p: 2, pt: 0 }}>
+		<Stack spacing={1.75} sx={{ px: 2.25, pt: 2, pb: 2.5 }}>
 			{user?.email ? (
 				<>
-					<Typography variant="body2">
-						Conectado como <strong>{user.name || user.email}</strong>
-					</Typography>
-					<Typography variant="caption" color="text.secondary">
-						{user.email}
-					</Typography>
-					<Button
-						fullWidth
-						variant="outlined"
-						color="inherit"
+					<GroupCard>
+						<Stack spacing={0.5} sx={{ p: 2 }}>
+							<Typography
+								component="div"
+								sx={{
+									fontSize: 11,
+									fontWeight: 700,
+									letterSpacing: "0.14em",
+									textTransform: "uppercase",
+									color: t.success,
+								}}
+							>
+								Conta conectada
+							</Typography>
+							<Typography
+								component="div"
+								sx={{ fontSize: 18, fontWeight: 800, color: t.text }}
+							>
+								{user.name || user.email}
+							</Typography>
+							<Typography
+								component="div"
+								sx={{ fontSize: 13.5, color: t.textMuted, pt: 0.5 }}
+							>
+								{user.email}
+							</Typography>
+						</Stack>
+					</GroupCard>
+					<SecondaryButton
 						startIcon={<LogoutOutlinedIcon />}
 						onClick={() => void handleLogout()}
 					>
-						Logout
-					</Button>
+						Sair
+					</SecondaryButton>
 				</>
 			) : (
 				<>
-					<TextField
-						label="E-mail"
-						variant="outlined"
-						fullWidth
-						size="small"
-						type="email"
-						value={email}
-						disabled={loading}
-						onChange={(e) => setEmail(e.target.value)}
-					/>
-					<TextField
-						label="Senha"
-						variant="outlined"
-						fullWidth
-						size="small"
-						type="password"
-						value={password}
-						disabled={loading}
-						onChange={(e) => setPassword(e.target.value)}
-					/>
-					<Button
-						fullWidth
-						variant="outlined"
-						color="inherit"
-						endIcon={
-							loading ? (
-								<CircularProgress size={16} />
-							) : (
-								<ArrowForwardOutlinedIcon />
-							)
-						}
+					<Box>
+						<FieldLabel>E-mail</FieldLabel>
+						<FieldInput
+							ariaLabel="E-mail"
+							type="email"
+							placeholder="seu@email.com"
+							value={email}
+							disabled={loading}
+							onChange={setEmail}
+						/>
+					</Box>
+					<Box>
+						<FieldLabel>Senha</FieldLabel>
+						<FieldInput
+							ariaLabel="Senha"
+							type={showPassword ? "text" : "password"}
+							placeholder="Sua senha"
+							value={password}
+							disabled={loading}
+							onChange={setPassword}
+							endAdornment={
+								<IconButton
+									size="small"
+									aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+									onClick={() => setShowPassword((current) => !current)}
+									sx={{ color: t.textMuted, mr: -0.5 }}
+								>
+									{showPassword ? (
+										<VisibilityOffOutlinedIcon fontSize="small" />
+									) : (
+										<VisibilityOutlinedIcon fontSize="small" />
+									)}
+								</IconButton>
+							}
+						/>
+					</Box>
+					<PrimaryButton
+						loading={loading}
 						disabled={loading || !email.trim() || !password}
 						onClick={() => void handleLogin()}
 					>
 						Entrar
-					</Button>
+					</PrimaryButton>
 				</>
 			)}
-			{error && (
-				<Typography variant="caption" color="error">
-					{error}
-				</Typography>
-			)}
-			{success && (
-				<Typography variant="caption" color="success.main">
-					{success}
-				</Typography>
+			{error && <Caption color={t.danger} align="center">{error}</Caption>}
+			{success && <Caption color={t.success} align="center">{success}</Caption>}
+			{!user?.email && (
+				<Caption align="center">Sua senha não fica salva na extensão.</Caption>
 			)}
 		</Stack>
 	);
